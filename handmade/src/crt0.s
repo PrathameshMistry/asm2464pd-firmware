@@ -7,6 +7,7 @@
 
     .module crt0
     .globl  _main
+    .globl  __start__stack          ; first free IDATA byte, set by the linker
 
     ; ISR function symbols
     .globl  _int0_isr
@@ -40,8 +41,9 @@ clear_ram_loop:
     mov     @r0, a
     djnz    r0, clear_ram_loop
 
-    ; Initialize stack pointer
-    mov     sp, #0x72
+    ; Initialize stack pointer just below the first free IDATA byte.
+    ; The stack grows up (PUSH does SP+1 first), so it never overlaps variables.
+    mov     sp, #__start__stack - 1
 
     ; Initialize DPX = 0 (bank 0)
     mov     0x96, #0x00
